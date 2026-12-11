@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c29">
+  <title>Passage interrompu | Enquête ADVF</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./jeu.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#scene">Aller à la scène</a>
+  <header class="top">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">⌕</span><div><span class="kicker">ENQUÊTE PROFESSIONNELLE · ADVF</span><span class="brand-title">Passage interrompu</span></div></div>
+    <div class="top-tools"><div id="progress" class="progress" hidden></div><button id="book-shortcut" type="button" class="book-shortcut" hidden>Carnet</button></div>
+  </header>
+  <div class="layout" id="layout">
+    <main id="scene" tabindex="-1"></main>
+    <aside id="sidebar" hidden aria-label="Carnet d’enquête">
+      <details id="notebook" open>
+        <summary>Carnet d’enquête <span id="count"></span></summary>
+        <div id="notes"></div>
+      </details>
+    </aside>
+  </div>
+  <footer class="footer"><span>Formation ADVF · Entretien du logement</span><div><button type="button" class="quiet" id="credits-open">Crédits photos</button><button type="button" class="quiet" id="reset-open" hidden>Recommencer</button></div></footer>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <h2 id="reset-title">Recommencer l’enquête ?</h2>
+    <p>La progression de ce navigateur sera effacée.</p>
+    <form method="dialog" class="actions"><button value="cancel" autofocus>Annuler</button><button class="primary" value="reset">Effacer et recommencer</button></form>
+  </dialog>
+  <dialog id="credits-dialog" aria-labelledby="credits-title">
+    <h2 id="credits-title">Crédits photos</h2>
+    <p>Les photographies illustrent les lieux. Les traces et objets du scénario sont précisés dans les observations.</p>
+    <ul id="photo-credits"></ul>
+    <form method="dialog"><button class="primary">Fermer</button></form>
+  </dialog>
+  <noscript>Activez JavaScript dans votre navigateur pour jouer.</noscript>
+</body>
+</html>
