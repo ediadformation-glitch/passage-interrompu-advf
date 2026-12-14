@@ -34,7 +34,7 @@ const puzzles = [
 ];
 
 const key = "passage-interrompu-advf-v1";
-const fresh = () => ({ page: 0, solved: false, sub: 0, fields: {}, opened: [], order: [], hint: false, reply: "", error: "", summary: "" });
+const fresh = () => ({ page: 0, solved: false, sub: 0, phase: 0, fields: {}, opened: [], order: [], hint: false, reply: "", error: "", summary: "" });
 let state = fresh();
 let storage = true;
 let home = true;
@@ -65,6 +65,26 @@ const observations = {
   "2": ["Près de la gamelle", "Un film luisant et gras entoure l’emplacement de la gamelle."],
   "3": ["Sur le chevet", "Une trace de sirop sèche reste collante. Dans le cahier, vous lisez « Chevet désinfecté »."]
 };
+function scenePhotos(interactive = false) {
+  const places = [["salon","1","Sol du salon"],["gamelle","2","Gamelle du chien"],["chevet","3","Table de chevet"]];
+  return `<div class="scene-photos">${places.map(([id,mark,label]) => {
+    const img = `<img src="./images/${id}.jpg" alt="${photos[id].alt}" width="300" height="210"><span>${label}</span>`;
+    if (!interactive) return `<div class="scene-preview">${img}</div>`;
+    const opened = state.opened.includes(mark);
+    return `<button class="scene-photo" data-open="${mark}" aria-pressed="${opened}">${img}<small>${opened ? "Observé ✓" : "Observer"}</small></button>`;
+  }).join("")}</div>`;
+}
+
+function firstScreen() {
+  if (state.phase === 0) {
+    const count = ["1","2","3"].filter(id => state.opened.includes(id)).length;
+    return scenePhotos(true) + paper(`<h2>${count} photo${count > 1 ? "s" : ""} sur 3 observée${count > 1 ? "s" : ""}</h2><div class="observation" aria-live="polite">${count ? ["1","2","3"].filter(id => state.opened.includes(id)).map(id => quote(...observations[id])).join("") : "<p>Cliquez sur une photo. Vos observations s’affichent ici.</p>"}</div>`);
+  }
+  if (state.phase === 1) return paper('<h2>Où est chaque salissure ?</h2>' +
+    match([["boue","Boue"],["graisse","Graisse"],["sirop","Sirop"]],options("Dépôt collant sur le chevet","Dépôt de terre séchée sur le sol","Film gras près de la gamelle")));
+  return paper('<h2>Que pouvez-vous affirmer ?</h2>' +
+    match([["proprete","Propreté apparente"],["hygiene","Hygiène"],["desinfection","Désinfection"]],options("Ensemble des gestes de prévention","État visuel de la surface","Action sur des micro-organismes qui exige des éléments de vérification")));
+}
 const observationControls = items => `<div class="observe">${Object.entries(items).map(([id,[label]]) => `<button data-open="${id}" aria-pressed="${state.opened.includes(id)}">${label}</button>`).join("")}</div><div class="observation" aria-live="polite">${items[state.lastOpen] ? quote(...items[state.lastOpen]) : ""}</div>`;
 
 const roles = options("Produit utilisé et action sur la salissure","Durée pendant laquelle l’action se fait","Degré de chaleur utilisé","Frottement, essuyage ou brossage");
@@ -81,11 +101,7 @@ const methodOptions = options("Brosse souple compatible, frottement local et sup
 const reasons = options("Ajuster l’action mécanique ou le temps dans les limites du revêtement et du produit.","Un produit plus concentré remplace toujours le détergent pour sol.","La chaleur ou un long trempage garantit le résultat sur ce lino.");
 
 const screens = {
-  1: () => `<div class="photo-grid">${photo("salon",[[1,"entrée du salon",27,70]])}${photo("gamelle",[[2,"près de la gamelle",66,62]])}${photo("chevet",[[3,"table de chevet",70,52]])}</div>` + paper(
-    '<h2>Relevé de la scène</h2>' + observationControls(observations) +
-    match([["boue","Boue"],["graisse","Graisse"],["sirop","Sirop"]],options("Dépôt collant sur le chevet","Dépôt de terre séchée sur le sol","Film gras près de la gamelle")) +
-    match([["proprete","Propreté apparente"],["hygiene","Hygiène"],["desinfection","Désinfection"]],options("Ensemble des gestes de prévention","État visuel de la surface","Action sur des micro-organismes qui exige des éléments de vérification"))
-  ),
+  1: firstScreen,
   2: () => paper(`<div class="pairs">${tile("Fiche A · essuyage courant","Même produit, même support, même température. Un passage avec une lavette, sur une trace récente.")}${tile("Fiche B · trace sèche","Même produit, même support, même température. Temps d’action adapté et frottement local.")}</div>` +
     choice("sinner","À quoi sert le cercle de Sinner ?",options("À fixer quatre réglages identiques pour chaque nettoyage.","À analyser quatre facteurs interdépendants pour ajuster l’efficacité du nettoyage.","À décider si une surface est désinfectée à partir de son aspect.")) +
     match(choicesTACT.map(([id,label]) => [id,label]),roles)),
@@ -146,8 +162,18 @@ function validate() {
   const report = message => { state.error = message; };
   switch (state.page) {
     case 1:
-      if (!has("1","2","3")) return report("Ouvrez les trois observations pour vérifier où se trouve chaque trace.");
-      if (!good({boue:2,graisse:3,sirop:1})) return report("Relisez les lieux : la terre sèche est au sol, le film gras près de la gamelle et le dépôt collant au chevet.");
+      if (state.phase === 0) {
+        if (!has("1","2","3")) return report("Cliquez sur les trois photos avant de continuer.");
+        state.phase = 1;
+        state.error = "";
+        return;
+      }
+      if (state.phase === 1) {
+        if (!good({boue:2,graisse:3,sirop:1})) return report("La terre sèche est au sol, le film gras près de la gamelle et le dépôt collant sur le chevet.");
+        state.phase = 2;
+        state.error = "";
+        return;
+      }
       if (!good({proprete:2,hygiene:1,desinfection:3})) return report("Séparez ce que l’œil permet de constater, les pratiques de prévention et l’action sur les micro-organismes.");
       return outcome("Une surface visuellement nette renseigne sur sa propreté apparente. Une désinfection exige de vérifier la préparation de la surface, la compatibilité du produit et son temps de contact.");
     case 2:
@@ -225,15 +251,18 @@ function pickedMethod() {
 function stageContent() {
   if (home) {
     const mainAction = state.page ? "Reprendre l’enquête" : "Commencer l’enquête";
-    return `<div class="hero"><div class="hero-copy"><span class="kicker">DOMICILE DE MME B.</span><h1>Passage <span>interrompu</span></h1><p>Une intervention vient de s’arrêter. Vous prenez le relais chez Mme B. Dans le cahier de liaison, une mention attire votre attention.</p><p><strong>«&nbsp;Chevet désinfecté&nbsp;»</strong></p><div class="actions">${button(mainAction,"start",true)}</div><p class="meta">10 énigmes · 30 min environ · À votre rythme<br>${storage ? "Progression sauvegardée dans ce navigateur." : "La sauvegarde locale est indisponible dans ce navigateur."}</p></div><figure class="hero-photo"><img src="./images/salon.jpg" alt="${photos.salon.alt}"><figcaption>Salon · photo d’illustration</figcaption></figure></div>`;
+    return `<div class="stage welcome"><h1>Passage interrompu</h1><p class="intro">Vous prenez le relais chez Mme B. Le cahier indique <strong>«&nbsp;Chevet désinfecté&nbsp;»</strong>. Que s’est-il vraiment passé ?</p>${scenePhotos()}<div class="actions">${button(mainAction,"start",true)}<span>10 énigmes · Environ 30 min</span></div></div>`;
   }
   if (state.page === 11) return `<div class="stage"><span class="kicker">DÉBRIEF INDIVIDUEL · 2 MIN</span><h1>Intervention reprise</h1><p class="intro">Relisez les faits avant de transmettre. Puis formulez, avec vos mots, ce qui a permis à Mme B. de donner son accord.</p>${paper("<h2>Chronologie résolue</h2>" + chronology.map(([title,words]) => quote(title,words)).join(""))}${paper("<h2>Transmission corrigée</h2><p>" + rule + "</p><p>" + transmission.join(" ") + "</p>")}${paper("<h2>Choix professionnels</h2><ul><li>Distinguer la salissure visible et les éléments qui permettraient d’établir une désinfection.</li><li>Ajuster l’action mécanique ou le temps selon les consignes du lino et du produit, puis traiter du haut vers le bas, du propre vers le sale et du plus loin vers la sortie.</li><li>Adapter l’aération avec l’accord de Mme B. et interrompre les transferts par contact avec du matériel propre et l’hygiène des mains.</li><li>Reconnaître le temps de contact et la rémanence à partir des mentions de l’étiquette.</li><li>Préciser avec Mme B. la zone d’intervention et la place de son carnet, puis lui expliquer les gestes.</li></ul>" + quote("Mme B.",finalReply) + "<p><strong>À formuler :</strong> Comment expliqueriez-vous à un collègue l’ordre des gestes au chevet et l’adaptation retenue pour le lino ?</p>")}</div>`;
   const [title,minutes,instruction,hint] = puzzles[state.page - 1];
   let content = screens[state.page]();
   if (state.solved && state.page === 9) content = paper("<h2>Transmission validée</h2><p>" + transmission.join(" ") + "</p>");
   if (state.solved && state.page === 10) content = paper(quote("Votre geste sur le chevet",finalSpeech) + "<p><strong>Votre geste sur le lino.</strong> " + pickedMethod() + " Vous ajustez le geste ou le temps dans les limites du revêtement et du produit.</p>" + quote("Mme B.",finalReply));
-  const buttonLabel = state.page === 10 ? ["Répondre à Mme B.","Effectuer ce geste","Démontrer et expliquer"][state.sub] : state.page === 4 && state.sub === 0 ? "Répondre à Mme B." : "Valider";
-  return `<div class="stage"><span class="kicker">ÉNIGME ${state.page} SUR 10 · ${minutes} MIN</span><h1>${title}</h1><p class="intro">${instruction}</p>${content}<div id="feedback" class="feedback ${state.solved ? "ok" : ""}" role="status" tabindex="-1">${state.solved ? state.summary : state.error}</div><div class="actions">${state.solved ? button(state.page === 10 ? "Ouvrir le débrief" : "Énigme suivante","next",true) : button(buttonLabel,"validate",true) + button(state.hint ? "Masquer l’indice" : "Afficher un indice","hint")}<button class="quiet" type="button" data-action="book">Consulter le carnet</button></div>${state.hint && !state.solved ? '<p class="hint" role="status">' + hint + "</p>" : ""}</div>`;
+  const firstInstructions = ["Cliquez sur les trois photos pour relever les indices.","Choisissez l’emplacement de chacune des trois salissures.","Associez chaque terme à sa définition."];
+  const prompt = state.page === 1 ? firstInstructions[state.phase] : instruction;
+  const buttonLabel = state.page === 1 && state.phase === 0 ? "Continuer vers les questions" : state.page === 10 ? ["Répondre à Mme B.","Effectuer ce geste","Démontrer et expliquer"][state.sub] : state.page === 4 && state.sub === 0 ? "Répondre à Mme B." : "Vérifier ma réponse";
+  if (state.solved && state.page < 9) content = "";
+  return `<div class="stage"><span class="kicker">ÉNIGME ${state.page} SUR 10${state.page === 1 && !state.solved ? " · ÉTAPE " + (state.phase + 1) + " SUR 3" : ""}</span><h1>${title}</h1>${state.solved ? "" : '<p class="intro task">' + prompt + "</p>"}${content}<div id="feedback" class="feedback ${state.solved ? "ok" : ""}" role="status" tabindex="-1">${state.solved ? state.summary : state.error}</div><div class="actions">${state.solved ? button(state.page === 10 ? "Ouvrir le débrief" : "Énigme suivante","next",true) : button(buttonLabel,"validate",true) + (state.page === 1 && state.phase > 0 ? button("Revoir les photos","photos") : "") + button(state.hint ? "Masquer l’indice" : "Un indice ?","hint")}</div>${state.hint && !state.solved ? '<p class="hint" role="status">' + hint + "</p>" : ""}</div>`;
 }
 
 function save() {
@@ -302,7 +331,7 @@ scene.addEventListener("click", event => {
     if (!state.opened.includes(data.open)) state.opened.push(data.open);
     state.lastOpen = data.open;
     save();
-    render(`${control.classList.contains("marker") ? ".marker" : ".observe button"}[data-open="${data.open}"]`);
+    render(`[data-open="${data.open}"]`);
     const observation = scene.querySelector(".observation");
     if (control.classList.contains("marker") && observation) observation.scrollIntoView({block:"nearest"});
     return;
@@ -336,8 +365,15 @@ scene.addEventListener("click", event => {
     case "book":
       openBook();
       return;
+    case "photos":
+      state.phase = 0;
+      state.error = "";
+      save();
+      render("scene");
+      return;
     case "validate": {
       const previousSub = state.sub;
+      const previousPhase = state.phase;
       validate();
       save();
       if (state.error) {
@@ -345,7 +381,7 @@ scene.addEventListener("click", event => {
         feedback.textContent = state.error;
         feedback.focus();
       } else {
-        render(state.sub !== previousSub ? "scene" : "#feedback");
+        render(state.sub !== previousSub || state.phase !== previousPhase ? "scene" : "#feedback");
         if (state.solved) scene.querySelector("#feedback").scrollIntoView({block:"nearest"});
       }
       return;
