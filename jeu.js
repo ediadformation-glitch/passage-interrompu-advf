@@ -248,6 +248,48 @@ function pickedMethod() {
   return methodOptions.find(([value]) => value === state.fields.finalMethod)?.[1] || "";
 }
 
+function showAnswer() {
+  const answers = {
+    1: [
+      [{}, "La boue séchée est sur le sol du salon, la graisse est près de la gamelle et le sirop a collé au chevet."],
+      [{boue:2,graisse:3,sirop:1}, "Boue → terre séchée sur le sol. Graisse → film gras près de la gamelle. Sirop → dépôt collant sur le chevet."],
+      [{proprete:2,hygiene:1,desinfection:3}, "Propreté apparente → état visible. Hygiène → gestes de prévention. Désinfection → action sur les micro-organismes à vérifier."]
+    ],
+    2: [[{sinner:2,temp:3,meca:4,chim:1,temps:2}, "Le cercle de Sinner aide à ajuster quatre facteurs liés : température → chaleur, action mécanique → frottement, chimie → produit, temps → durée."]],
+    3: [[{limited:"chim",method:1,reason:1}, "La chimie est limitée. Adaptez le frottement avec une brosse souple compatible, en gardant le lino peu humide."]],
+    4: [
+      [{air:2}, "Proposez une couverture et demandez l’accord de Mme B. pour une courte aération sans courant d’air direct."],
+      [{toux:3,poignee:2,trace:1}, "Toux en pièce fermée → risque respiratoire. Mains, lavette, poignée → transfert par contact. Sirop visible → salissure."]
+    ],
+    5: [
+      [{lavette:2}, "Isolez la lavette déjà utilisée et prenez une lavette propre pour la nouvelle zone."],
+      [{gants:2}, "Retirez les gants utilisés puis lavez vos mains sales à l’eau et au savon avant de saisir la poignée."]
+    ],
+    6: [[{contact:"A2",persist:"B2",remanence:1,odeur:2}, "A2 indique le temps de contact. B2 indique la rémanence, c’est-à-dire la persistance de l’effet annoncé. L’odeur renseigne sur le parfum."]],
+    7: [[{}, "Un ordre possible : cadre du lit, étagère basse, chevet, sol au fond, puis sol au seuil. Vous pouvez inverser le cadre et l’étagère."]],
+    8: [[{quiPart:2,quiApplique:1,support:2}, "D’abord la note de l’ADVF, puis la mention signée, enfin les paroles recueillies. L’ADVF est partie à la demande de Mme B., qui a pulvérisé le produit sur le sirop."]],
+    9: [[{trans1:2,trans2:1,trans3:3}, rule + " " + transmission.join(" ")]],
+    10: [
+      [{accord:2}, "Demandez à Mme B. ce qu’elle souhaite garder près d’elle et demandez son accord pour nettoyer uniquement le coin touché."],
+      [{geste:1}, "Retirez le sirop avec une lavette propre compatible. Laissez le carnet à sa portée."],
+      [{finalMethod:1,finalReason:1}, "Utilisez une brosse souple compatible avec un frottement local et peu d’humidité. Expliquez que vous adaptez le geste aux limites du lino et du produit."]
+    ]
+  };
+  const [values,message] = answers[state.page][state.page === 1 ? state.phase : state.sub];
+  if (state.page === 1 && state.phase === 0) state.opened = ["1","2","3"];
+  if (state.page === 7) state.order = ["cadre","commode","chevet","fond","seuil"];
+  if (state.page === 8) {
+    state.opened = ["a","b","c"];
+    state.order = ["a","b","c"];
+  }
+  for (const [id,value] of Object.entries(values)) state.fields[id] = String(value);
+  state.error = "";
+  state.answer = message;
+  save();
+  render("#answer");
+  scene.querySelector("#answer").scrollIntoView({block:"nearest"});
+}
+
 function stageContent() {
   if (home) {
     const mainAction = state.page ? "Reprendre l’enquête" : "Commencer l’enquête";
@@ -260,9 +302,10 @@ function stageContent() {
   if (state.solved && state.page === 10) content = paper(quote("Votre geste sur le chevet",finalSpeech) + "<p><strong>Votre geste sur le lino.</strong> " + pickedMethod() + " Vous ajustez le geste ou le temps dans les limites du revêtement et du produit.</p>" + quote("Mme B.",finalReply));
   const firstInstructions = ["Cliquez sur les trois photos pour relever les indices.","Choisissez l’emplacement de chacune des trois salissures.","Associez chaque terme à sa définition."];
   const prompt = state.page === 1 ? firstInstructions[state.phase] : instruction;
-  const buttonLabel = state.page === 1 && state.phase === 0 ? "Continuer vers les questions" : state.page === 10 ? ["Répondre à Mme B.","Effectuer ce geste","Démontrer et expliquer"][state.sub] : state.page === 4 && state.sub === 0 ? "Répondre à Mme B." : "Vérifier ma réponse";
+  const buttonLabel = state.page === 1 && state.phase === 0 ? "Continuer vers les questions" : state.answer ? "Continuer" : state.page === 10 ? ["Répondre à Mme B.","Effectuer ce geste","Démontrer et expliquer"][state.sub] : state.page === 4 && state.sub === 0 ? "Répondre à Mme B." : "Vérifier ma réponse";
   if (state.solved && state.page < 9) content = "";
-  return `<div class="stage"><span class="kicker">ÉNIGME ${state.page} SUR 10${state.page === 1 && !state.solved ? " · ÉTAPE " + (state.phase + 1) + " SUR 3" : ""}</span><h1>${title}</h1>${state.solved ? "" : '<p class="intro task">' + prompt + "</p>"}${content}<div id="feedback" class="feedback ${state.solved ? "ok" : ""}" role="status" tabindex="-1">${state.solved ? state.summary : state.error}</div><div class="actions">${state.solved ? button(state.page === 10 ? "Ouvrir le débrief" : "Énigme suivante","next",true) : button(buttonLabel,"validate",true) + (state.page === 1 && state.phase > 0 ? button("Revoir les photos","photos") : "") + button(state.hint ? "Masquer l’indice" : "Un indice ?","hint")}</div>${state.hint && !state.solved ? '<p class="hint" role="status">' + hint + "</p>" : ""}</div>`;
+  const revealButton = state.solved || state.answer ? "" : '<div class="actions">' + button("Voir la réponse","answer") + "</div>";
+  return `<div class="stage"><span class="kicker">ÉNIGME ${state.page} SUR 10${state.page === 1 && !state.solved ? " · ÉTAPE " + (state.phase + 1) + " SUR 3" : ""}</span><h1>${title}</h1>${state.solved ? "" : '<p class="intro task">' + prompt + "</p>"}${revealButton}${content}<div id="feedback" class="feedback ${state.solved ? "ok" : ""}" role="status" tabindex="-1">${state.solved ? state.summary : state.error}</div>${state.answer && !state.solved ? '<div id="answer" class="feedback ok" role="status" tabindex="-1"><strong>Réponse</strong><br>' + state.answer + "</div>" : ""}<div class="actions">${state.solved ? button(state.page === 10 ? "Ouvrir le débrief" : "Énigme suivante","next",true) : button(buttonLabel,"validate",true) + (state.page === 1 && state.phase > 0 ? button("Revoir les photos","photos") : "") + button(state.hint ? "Masquer l’indice" : "Un indice ?","hint")}</div>${state.hint && !state.solved ? '<p class="hint" role="status">' + hint + "</p>" : ""}</div>`;
 }
 
 function save() {
@@ -368,15 +411,22 @@ scene.addEventListener("click", event => {
     case "photos":
       state.phase = 0;
       state.error = "";
+      state.answer = "";
       save();
       render("scene");
+      return;
+    case "answer":
+      showAnswer();
       return;
     case "validate": {
       const previousSub = state.sub;
       const previousPhase = state.phase;
+      const hadAnswer = Boolean(state.answer);
+      state.answer = "";
       validate();
       save();
       if (state.error) {
+        if (hadAnswer) render();
         const feedback = scene.querySelector("#feedback");
         feedback.textContent = state.error;
         feedback.focus();
