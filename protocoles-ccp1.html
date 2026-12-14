@@ -57,7 +57,7 @@ footer a { color:#174b43; }
 <p id="statut" role="status" hidden></p>
 <a id="courriel" class="back" href="mailto:?subject=Protocoles%20CCP1" hidden>Ouvrir un courriel</a>
 </div>
-<section id="correction" hidden aria-labelledby="titre-corrige"><h2 id="titre-corrige" tabindex="-1">Corrigé des cinq protocoles</h2><p>Retrouvez les cinq protocoles détaillés, avec les gestes dans l’ordre et les références aux supports EDIAD.</p><button id="pdf-corrige" type="button">Télécharger le corrigé (PDF)</button></section>
+<section id="correction" hidden aria-labelledby="titre-corrige"><h2 id="titre-corrige" tabindex="-1">Corrigé des cinq protocoles</h2><p>Retrouvez les cinq protocoles en tableaux, avec les étapes et les dessins des supports EDIAD.</p><a class="back" id="pdf-corrige" download="Corrige-CCP1-Protocoles-en-tableaux.pdf">Télécharger le corrigé (PDF)</a></section>
 </main>
 <footer>Trame de travail CCP1 EDIAD. Repères complémentaires : <a href="https://www.anses.fr/fr/article/comment-garantir-lhygiene-aliments-son-refrigerateur">Anses, hygiène du réfrigérateur</a> · <a href="https://www.inrs.fr/publications/bdd/fichetox/fiche.html?refINRS=FICHETOX_157&amp;section=recommandations">INRS, précautions pour la Javel</a>.</footer>
 <noscript>Activez JavaScript dans votre navigateur pour remplir les fiches et générer les PDF.</noscript>
@@ -73,140 +73,28 @@ const rubriques = [
  ['Contrôle qualité','Que vérifiez-vous à la fin ?'],
  ['Transmission','Que transmettez-vous après l’intervention ?']
 ];
-const hygiene = 'Tenue adaptée, chaussures fermées, cheveux attachés si nécessaire, hygiène des mains avant et après. Porter les gants adaptés au risque et à l’étiquette, puis se laver les mains après les avoir retirés.';
 const fiches = [
  {
   id:'refrigerateur', titre:'Réfrigérateur',
-  contexte:'La personne vous demande de nettoyer l’intérieur du réfrigérateur. Il reste des aliments et une clayette est collante.',
-  reponses:[hygiene,
-   'Lavettes propres, bassine, brosse souple si nécessaire, chiffon pour sécher et glacière ou sac isotherme avec pains de glace.',
-   'Détergent doux adapté aux surfaces en contact avec les aliments. Respecter l’étiquette et les consignes du fabricant, notamment pour le rinçage.',
-   'Maintenir les denrées périssables au froid. Suivre la notice pour l’arrêt ou le débranchement si nécessaire. Éviter les projections sur les éléments électriques.',
-   'Confirmer l’étendue du nettoyage, le rangement souhaité et la conduite à tenir si un aliment paraît altéré. Demander l’accord avant de jeter quoi que ce soit.',
-   'Mettre les aliments au frais. Retirer les clayettes et bacs amovibles, les laver, les rincer et les sécher. Nettoyer l’intérieur du haut vers le bas, les joints et la poignée. Rincer selon les consignes, sécher et remonter. Remettre en fonctionnement selon la notice si l’appareil a été arrêté, puis replacer les denrées dans le réfrigérateur suffisamment froid.',
-   'Vérifier l’absence de traces ou de résidus, le séchage, la bonne fermeture et le retour à la température prévue. Repère Anses : 0 à 4 °C au point le plus froid.',
-   'Indiquer ce qui a été fait et signaler les anomalies observées, par exemple un joint abîmé ou un aliment à vérifier.']
+  contexte:'La personne vous demande de nettoyer l’intérieur du réfrigérateur. Il reste des aliments et une clayette est collante.'
  },
  {
   id:'salle-de-bain', titre:'Salle de bain',
-  contexte:'La salle de bain comprend un miroir, un lavabo, une douche et des WC. Des traces de calcaire sont visibles.',
-  reponses:[hygiene,
-   'Lavettes distinctes pour le lavabo/douche et les WC, brosse WC, seau et matériel de lavage du sol.',
-   'Détergent compatible pour les surfaces et le sol. Détartrant adapté au support si nécessaire. Si une désinfection est prévue, nettoyer d’abord et suivre la notice du désinfectant.',
-   'Aérer si possible, protéger du risque de glissade, garder les produits hors de portée et ne jamais les mélanger, notamment Javel et détartrant.',
-   'Confirmer les priorités, demander quels objets peuvent être déplacés et prévenir si la salle de bain doit rester momentanément inaccessible.',
-   'Dégager les surfaces avec l’accord de la personne. Nettoyer le miroir, puis le lavabo et la douche. Traiter les WC avec leur matériel dédié, en allant des surfaces les moins souillées vers la cuvette. Changer de lavette entre zones. Nettoyer le sol en dernier, du fond vers la sortie.',
-   'Vérifier robinetterie, vasque, douche et WC, les résidus de produit, le sol et le rangement des objets.',
-   'Rendre compte de l’entretien réalisé. Signaler une fuite, un tapis glissant ou un produit manquant.']
+  contexte:'La salle de bain comprend un miroir, un lavabo, une douche et des WC. Des traces de calcaire sont visibles.'
  },
  {
   id:'salon', titre:'Salon',
-  contexte:'Il y a de la poussière sur les meubles, de la boue séchée sur le lino et une trace grasse près de la gamelle.',
-  reponses:[hygiene,
-   'Microfibres, balai ou aspirateur adapté, seau et frange. Prévoir une lavette dédiée pour la zone de la gamelle.',
-   'Détergent compatible avec le lino et produit adapté aux meubles si utile. Respecter la dilution. Ajuster l’action mécanique ou le temps d’action aux consignes et au support.',
-   'Dégager les passages, sécuriser les câbles, limiter l’humidité sur le lino et prévenir du risque de glissade jusqu’au séchage.',
-   'Demander quels objets peuvent être déplacés, où mettre la gamelle et ce que la personne souhaite retrouver à sa place.',
-   'Dépoussiérer les surfaces du haut vers le bas avec une méthode adaptée. Retirer les salissures non adhérentes du sol. Traiter localement boue et graisse avec un outil compatible. Laver le sol avec une frange peu humide du fond vers la sortie, en gardant la zone la plus sale pour la fin lorsque le trajet le permet.',
-   'Contrôler les meubles, les angles, les traces au sol, le séchage, la libre circulation et la remise en place des objets.',
-   'Préciser les surfaces traitées. Signaler une tache persistante, un revêtement abîmé ou l’absence de détergent adapté.']
+  contexte:'Il y a de la poussière sur les meubles, de la boue séchée sur le lino et une trace grasse près de la gamelle.'
  },
  {
   id:'chambre', titre:'Chambre',
-  contexte:'La chambre est occupée. La personne craint le froid et un sirop a laissé une trace collante sur le chevet.',
-  reponses:[hygiene,
-   'Lavettes propres, matériel pour le sol, gants adaptés si nécessaire et sac pour le linge sale si le changement est prévu.',
-   'Détergent compatible avec le chevet et le sol. Si une désinfection est justifiée, nettoyer d’abord et respecter le temps de contact indiqué.',
-   'Adapter l’aération au confort et à l’accord de la personne. Garder les accès libres et changer de lavette après une zone souillée avant de passer à une surface propre.',
-   'Expliquer l’intervention, demander l’accord pour aérer ou déplacer les objets, préserver l’intimité et laisser les objets utiles à portée de main.',
-   'Aérer si la personne est d’accord. Si le changement de linge est prévu, retirer le linge sale sans le secouer. Nettoyer les surfaces du haut vers le bas et des moins sales aux plus sales, nettoyer la trace sur le chevet et traiter les points de contact selon le besoin. Faire le sol en dernier, du fond vers la sortie. Remettre les objets convenus en place.',
-   'Vérifier que le chevet est propre, que le sol est sec et que les objets utiles, notamment la sonnette si présente, sont accessibles.',
-   'Indiquer les tâches réalisées et signaler factuellement un refus d’aération, un obstacle ou une difficulté observée.']
+  contexte:'La chambre est occupée. La personne craint le froid et un sirop a laissé une trace collante sur le chevet.'
  },
  {
   id:'micro-ondes', titre:'Micro-ondes',
-  contexte:'La personne vous demande de nettoyer son micro-ondes. Le plateau et les parois présentent des projections alimentaires.',
-  reponses:[hygiene,
-   'Lavettes douces propres, bassine et chiffon sec. Prévoir de l’eau claire pour le rinçage selon les consignes.',
-   'Détergent doux compatible avec les surfaces de l’appareil, ou eau savonneuse si la notice le permet. Éviter les produits abrasifs et respecter le rinçage indiqué.',
-   'Attendre que l’appareil soit froid et suivre la notice pour l’arrêt ou le débranchement. Ne pulvériser aucun liquide dans l’appareil et éviter les entrées d’eau dans les aérations et commandes.',
-   'Confirmer l’entretien prévu et demander où poser les éléments retirés. Signaler toute anomalie de la porte avant d’utiliser l’appareil.',
-   'Retirer le plateau et son support si la notice le permet. Les laver, les rincer et les sécher. Assouplir les traces avec une lavette humide puis nettoyer du plafond vers la base. Essuyer la porte, son pourtour, l’extérieur et les commandes avec une lavette à peine humide. Rincer selon les consignes, sécher et remettre les pièces en place.',
-   'Vérifier l’absence de résidus, le séchage de la cavité, le bon positionnement du plateau et la fermeture de la porte.',
-   'Indiquer ce qui a été fait et signaler une anomalie observée, par exemple une porte endommagée, sans remettre en service un appareil visiblement défectueux.']
+  contexte:'La personne vous demande de nettoyer son micro-ondes. Le plateau et les parois présentent des projections alimentaires.'
  }
 ];
-const protocolesDetailles = {
- refrigerateur: {
-  source:'EDIAD, Entretien de la cuisine, p. 4-5. Révisions CCP1, p. 18.',
-  materiel:'Deux lavettes ou éponges de couleurs différentes, deux bassines, une serpillière de protection, un torchon propre et sec, une petite brosse souple et un sac isotherme avec pains de glace.',
-  produits:'Eau et vinaigre blanc à parts égales si le fabricant l’autorise. Liquide vaisselle ou détergent compatible contact alimentaire pour les éléments amovibles. Une bassine séparée d’eau tiède pour le rinçage.',
-  etapes:[
-   'Préparer le matériel et les deux bassines. Se laver les mains, mettre les gants adaptés au besoin et placer la serpillière devant l’appareil.',
-   'Arrêter le réfrigérateur selon la notice (thermostat sur 0 ou débranchement si accessible et préconisé). Vider l’appareil et maintenir les denrées périssables au froid. Vérifier les dates avec la personne, en distinguant DLC et DDM.',
-   'Retirer les clayettes, bacs et tiroirs. Les laver à l’eau tiède avec du liquide vaisselle, les rincer et les sécher avec un torchon propre.',
-   'Avec la première lavette, nettoyer le plafond du fond vers soi. Faire une paroi latérale, le fond, puis l’autre paroi, de haut en bas. Finir le bas du fond vers soi, puis le joint et l’intérieur de la porte, de haut en bas. Renouveler la solution sur la lavette d’une paroi à l’autre.',
-   'Rincer à l’eau claire avec la seconde lavette dans le même ordre. Sécher si nécessaire. Déloger les salissures du joint avec une petite brosse souple si nécessaire.',
-   'Nettoyer l’extérieur : dessus, côtés, porte puis poignée. Rincer et essuyer. Retirer la serpillière, vider, nettoyer et sécher les bassines.',
-   'Se laver les mains. Remettre les éléments secs en place et remettre l’appareil en marche. Dès que la température adaptée est retrouvée, ranger les denrées selon les zones de froid.'
-  ]
- },
- 'salle-de-bain': {
-  source:'EDIAD, Sanitaires et vitres, p. 2-6 ; Révisions CCP1, p. 13. Désinfection : repères INRS.',
-  materiel:'Gants de ménage, lavettes de couleurs différentes dont une réservée aux WC, chiffon sec, brosse WC, seau, balai de lavage et frange ou serpillière.',
-  produits:'Détergent adapté aux supports, détartrant compatible si besoin et produit pour le sol. Si désinfection prévue, utiliser un désinfectant adapté en suivant le temps de contact et le rinçage de l’étiquette. Le vinaigre sert au détartrage.',
-  etapes:[
-   'Prévenir la personne et lui proposer d’utiliser les WC avant l’entretien. Aérer selon les conditions, préparer le matériel, se laver les mains et mettre les gants. Débrancher et éloigner les petits appareils électriques.',
-   'Traiter les surfaces hautes et peu sales : étagères de haut en bas, puis miroir lorsque son emplacement permet de travailler sans éclaboussure. Essuyer le miroir de gauche à droite et du haut vers le bas.',
-   'Pour la douche ou la baignoire, laver la faïence murale puis le bac ou la baignoire, de l’extérieur vers l’intérieur. Nettoyer robinetterie et joints. Détartrer si nécessaire sur une surface compatible, rincer et sécher.',
-   'Pour le lavabo, laver la faïence, l’extérieur de la vasque, puis le pied ou support. Faire la robinetterie, l’intérieur de la vasque et finir par la bonde. Rincer et sécher.',
-   'Pour les WC, mettre le produit de cuvette et laisser agir selon son étiquette. Avec la lavette dédiée, nettoyer réservoir, dessus puis dessous de l’abattant et de la lunette, rebord et extérieur de la cuvette. Brosser l’intérieur. Fermer l’abattant et tirer la chasse. Nettoyer la brosse et ranger son support.',
-   'Si une désinfection est prévue, l’effectuer après nettoyage sur les surfaces concernées, en respectant le temps de contact et le rinçage indiqué. Traiter les poignées avec une lavette propre.',
-   'Laver le sol en dernier, du fond vers la sortie. Prévenir que le sol est humide. Vider les eaux usées dans les WC, nettoyer le matériel, le ranger et se laver les mains.'
-  ]
- },
- salon: {
-  source:'Application au salon : EDIAD, Dépoussiérage des meubles, p. 2 ; Entretien des sols, p. 2-4 ; Révisions CCP1, p. 12 et 16.',
-  materiel:'Microfibres, balai trapèze avec gaze ou frange légèrement humide, aspirateur et embout adapté aux tapis si nécessaire, seau, balai de lavage et lavette dédiée à la zone de la gamelle.',
-  produits:'Microfibre légèrement humide si le meuble le permet, ou produit agglutinant adapté. Détergent compatible lino selon son dosage et produit adapté au textile si un détachage est prévu.',
-  etapes:[
-   'Confirmer l’entretien prévu, aérer avec l’accord de la personne, dégager la circulation et déplacer seulement les objets autorisés.',
-   'Dépoussiérer les meubles du haut vers le bas et du propre vers le sale. Plier la microfibre en quatre. Détourer chaque surface, changer de face, puis partir du coin le plus éloigné et revenir vers soi en S (godille). Changer de face dès qu’elle est sale.',
-   'Si l’entretien du canapé ou d’un tapis est prévu, aspirer avec l’embout adapté. Vérifier l’étiquette avant tout détachage ou lavage du textile.',
-   'Retirer les salissures non adhérentes du lino par balayage humide si le sol le permet, ou avec l’aspirateur. Passer sous les meubles accessibles, sans déplacer de mobilier lourd.',
-   'Traiter localement boue et graisse avec un matériel et un produit compatibles. Utiliser une lavette distincte pour la zone de la gamelle.',
-   'Laver le sol avec une frange bien essorée : commencer au fond, détourer si possible, puis laver en godille en reculant vers la porte. Éviter de repasser sur la zone lavée.',
-   'Laisser sécher, remettre les objets et la gamelle à leur place, vérifier le passage et nettoyer puis ranger le matériel.'
-  ]
- },
- chambre: {
-  source:'Application à une chambre occupée : EDIAD, Dépoussiérage des meubles, p. 2 ; Entretien des sols, p. 2-4 ; Révisions CCP1, p. 12 ; cours Hygiène, étude de cas 2.',
-  materiel:'Microfibres propres, lavette réservée à la trace de sirop, aspirateur ou balai trapèze avec gaze/frange, seau et matériel de lavage du sol ; sac de linge sale si prévu.',
-  produits:'Produit compatible avec le chevet et le sol. Si une désinfection est justifiée et prévue, utiliser un produit adapté après nettoyage et respecter sa notice.',
-  etapes:[
-   'Expliquer l’intervention, recueillir l’accord et vérifier quels objets laisser à portée de main. Proposer une aération courte sans courant d’air direct, avec une couverture si la personne le souhaite.',
-   'Se laver les mains, préparer le matériel et dégager le passage. Si prévu et accepté, retirer le linge sale sans le secouer, l’isoler et effectuer l’hygiène des mains avant de reprendre les gestes propres.',
-   'Commencer par les surfaces hautes et les moins sales : rebord ou encadrement de fenêtre s’ils sont inclus, surfaces hautes du mobilier, puis cadre du lit et mobilier accessible selon leur état de salissure.',
-   'Pour une surface plane, plier la microfibre en quatre, détourer, changer de face, puis dépoussiérer en S du coin le plus éloigné vers soi.',
-   'Nettoyer la trace de sirop sur le chevet avec une lavette distincte. Changer de lavette avant de passer à un point de contact propre. Traiter la poignée de porte selon les consignes et le besoin.',
-   'Dépoussiérer le sol avec le matériel adapté, puis le laver si le revêtement le permet. Partir du fond et reculer en godille vers la sortie.',
-   'Laisser sécher, remettre en place les objets convenus et vérifier que les affaires utiles, la sonnette éventuelle et le passage restent accessibles.'
-  ]
- },
- 'micro-ondes': {
-  source:'EDIAD, Entretien de la cuisine, p. 2-3 ; Révisions CCP1, p. 17. Temps de chauffe : notice de l’appareil.',
-  materiel:'Deux éponges douces ou microfibres différentes pour laver et rincer, deux bols compatibles micro-ondes, gants de ménage adaptés et torchon propre et sec.',
-  produits:'Eau, vinaigre blanc ou jus de citron si autorisé par la notice, et liquide vaisselle pour le plateau et l’anneau. Éviter les abrasifs et les solvants.',
-  etapes:[
-   'Prévenir la personne, préparer le matériel et se laver les mains. Préparer un bol d’eau (avec vinaigre blanc ou citron si la notice le permet) et un second bol pour humidifier la lavette de lavage.',
-   'Si la notice prévoit un nettoyage vapeur, placer le premier bol sur le plateau et suivre ses réglages de chauffe. Attendre le refroidissement, puis retirer le bol avec précaution. Suivre la notice pour mettre l’appareil hors tension avant l’essuyage.',
-   'Retirer le plateau et l’anneau de guidage si amovibles, les laver au liquide vaisselle, les rincer et les laisser sécher.',
-   'Nettoyer l’intérieur avec la première lavette : plafond, parois, base, puis intérieur de la porte et joints. Rincer dans le même ordre avec la seconde lavette, sans faire couler d’eau dans les aérations. Sécher si nécessaire.',
-   'Nettoyer l’extérieur : dessus, côtés, porte, boutons puis poignée. Rincer avec la lavette réservée au rinçage et essuyer.',
-   'Remettre le plateau et l’anneau secs, vérifier la fermeture de la porte, puis rebrancher si l’appareil a été débranché. Nettoyer et ranger le matériel et se laver les mains.'
-  ]
- }
-};
 const navigation = document.querySelector('#navigation');
 const zoneFiches = document.querySelector('#fiches');
 for (const fiche of fiches) {
@@ -266,14 +154,8 @@ function lignesPdf(texte) {
   return [...lignes,ligne];
  });
 }
-function reponseDetaillee(fiche, protocole, index) {
- if (index === 1) return protocole.materiel;
- if (index === 2) return protocole.produits;
- if (index === 5) return protocole.etapes.map((etape,i) => (i + 1) + '. ' + etape).join('\n');
- return fiche.reponses[index];
-}
-function produirePdf(estCorrige) {
- const titre = estCorrige ? 'ADVF CCP1 - Protocoles détaillés' : 'ADVF CCP1 - Mes protocoles';
+function produirePdf() {
+ const titre = 'ADVF CCP1 - Mes protocoles';
  const pages = [];
  let commandes;
  let y;
@@ -295,19 +177,15 @@ function produirePdf(estCorrige) {
  }
  for (const fiche of fiches) {
   page(fiche);
-  if (!estCorrige && identite.value.trim()) {
+  if (identite.value.trim()) {
    for (const t of lignesPdf('Nom : ' + identite.value.trim())) ligne(t,fiche);
   }
   for (const t of lignesPdf(fiche.contexte)) ligne(t,fiche);
-  const protocole = protocolesDetailles[fiche.id];
-  if (estCorrige) {
-   for (const t of lignesPdf('Support : ' + protocole.source)) ligne(t,fiche);
-  }
   y -= 11;
   for (const [index,[nom]] of rubriques.entries()) {
    if (y < 77) page(fiche,true);
    ligne(nom,fiche,true);
-   const saisie = estCorrige ? reponseDetaillee(fiche,protocole,index) : document.getElementById('ccp1-' + fiche.id + '-' + index).value.trim();
+   const saisie = document.getElementById('ccp1-' + fiche.id + '-' + index).value.trim();
    for (const t of lignesPdf(saisie || 'Non renseigné')) ligne(t,fiche);
    y -= 9;
   }
@@ -347,6 +225,7 @@ function telecharger(pdf, nom) {
  setTimeout(() => URL.revokeObjectURL(url),60000);
 }
 function ouvrirCorrige() {
+ document.querySelector('#pdf-corrige').href = './Corrige-CCP1-Protocoles-en-tableaux.pdf';
  correction.hidden = false;
  correction.querySelector('h2').focus();
 }
@@ -355,7 +234,7 @@ function message(texte) {
  statut.hidden = false;
 }
 function enregistrerVersion() {
- telecharger(produirePdf(false),nomVersion);
+ telecharger(produirePdf(),nomVersion);
  ouvrirCorrige();
 }
 document.querySelector('#telecharger').addEventListener('click',() => {
@@ -363,10 +242,10 @@ document.querySelector('#telecharger').addEventListener('click',() => {
  message('Votre PDF est prêt à être envoyé à votre formatrice ou déposé sur votre espace de formation.');
 });
 document.querySelector('#partager').addEventListener('click', async () => {
- const version = produirePdf(false);
+ const version = produirePdf();
  const fichier = new File([version],nomVersion,{type:pdfType});
  try {
-  if (navigator.canShare && navigator.canShare({files:[fichier]})) {
+  if (typeof navigator.share === 'function' && navigator.canShare && navigator.canShare({files:[fichier]})) {
    await navigator.share({files:[fichier],title:'Mes protocoles CCP1'});
    ouvrirCorrige();
    return;
@@ -375,11 +254,14 @@ document.querySelector('#partager').addEventListener('click', async () => {
   if (erreur.name === 'AbortError') return;
  }
  telecharger(version,nomVersion);
+ const sujet = 'Remise des protocoles CCP1';
+ const texte = 'Bonjour,\r\n\r\nVoici mes protocoles CCP1 en pièce jointe.\r\n\r\nCordialement' + (identite.value.trim() ? ',\r\n' + identite.value.trim() : '.');
+ courriel.href = 'mailto:?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(texte);
  courriel.hidden = false;
- message('Votre PDF a été préparé. Ouvrez votre messagerie, choisissez votre destinataire et joignez le fichier téléchargé.');
+ message('Votre PDF a été téléchargé. Cliquez sur Ouvrir un courriel, renseignez le destinataire, joignez Mes-protocoles-CCP1.pdf et envoyez le message.');
  ouvrirCorrige();
+ courriel.focus();
 });
-document.querySelector('#pdf-corrige').addEventListener('click',() => telecharger(produirePdf(true),'Corrige-Protocoles-CCP1.pdf'));
 if (vueFormatrice) {
  for (const id of ['consigne','navigation','fiches','depot']) document.getElementById(id).hidden = true;
  document.querySelector('h1').textContent = 'Protocoles CCP1 · Espace formatrice';
