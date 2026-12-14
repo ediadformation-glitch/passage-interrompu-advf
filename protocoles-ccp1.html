@@ -14,6 +14,8 @@ header > div, main, footer { width:min(940px,calc(100% - 32px)); margin:auto; }
 header > div { padding:28px 0 24px; }
 h1 { margin:.25rem 0 .45rem; line-height:1.15; font-size:clamp(1.7rem,5vw,2.7rem); }
 header p { margin:0; max-width:67ch; }
+#identite { display:block; font:inherit; width:min(440px,100%); min-height:44px; margin:.25rem 0 .65rem; padding:.45rem; border:1px solid #849d96; border-radius:.45rem; }
+#statut { margin:.3rem 0 .6rem; }
 .brand { color:#b8ead8; font-weight:700; font-size:.87rem; }
 nav { display:flex; flex-wrap:wrap; gap:.5rem; padding:1rem 0; }
 nav a, button, .back { display:inline-flex; align-items:center; min-height:44px; padding:.45rem .85rem; border-radius:.55rem; font:inherit; font-weight:650; }
@@ -44,15 +46,21 @@ footer a { color:#174b43; }
 </style>
 </head>
 <body>
-<header><div><div class="brand">ADVF · CCP1</div><h1>Protocoles d’entretien du logement</h1><p>Complétez les quatre fiches dans l’ordre qui vous convient. Décrivez vos gestes avec vos mots, puis cliquez sur <strong>Afficher le corrigé</strong> en bas de la page pour comparer.</p></div></header>
+<header><div><div class="brand">ADVF · CCP1</div><h1>Protocoles d’entretien du logement</h1><p id="consigne">Complétez les cinq fiches dans l’ordre qui vous convient. À la fin, téléchargez ou envoyez votre version pour accéder au corrigé en PDF.</p></div></header>
 <main id="debut">
-<nav id="navigation" aria-label="Accès aux quatre protocoles"></nav>
+<nav id="navigation" aria-label="Accès aux cinq protocoles"></nav>
 <div id="fiches"></div>
-<div class="bottom"><button type="button" id="afficher" aria-controls="correction" aria-expanded="false">Afficher le corrigé</button><p>Vous pouvez laisser des champs vides. Vos réponses restent dans cet onglet.</p></div>
-<div id="correction" hidden><h2 tabindex="-1">Corrigé des quatre protocoles</h2><p>Voici des exemples de réponses. Adaptez toujours les gestes aux consignes de la personne, à la surface et à la notice du produit ou de l’appareil.</p><div id="attendus"></div><a class="back" href="#debut">Revenir à mes réponses</a></div>
+<div id="depot">
+<label for="identite">Nom et prénom (facultatif, pour identifier votre PDF)</label>
+<input id="identite" type="text" autocomplete="name" maxlength="120">
+<div class="bottom"><button type="button" id="telecharger">Télécharger ma version (PDF)</button><button type="button" id="partager">Envoyer ma version</button><p>Les champs vides sont acceptés. Choisissez le destinataire dans votre application de partage ou de messagerie.</p></div>
+<p id="statut" role="status" hidden></p>
+<a id="courriel" class="back" href="mailto:?subject=Protocoles%20CCP1" hidden>Ouvrir un courriel</a>
+</div>
+<section id="correction" hidden aria-labelledby="titre-corrige"><h2 id="titre-corrige" tabindex="-1">Corrigé des cinq protocoles</h2><p>Retrouvez les réponses types dans un seul PDF.</p><button id="pdf-corrige" type="button">Télécharger le corrigé (PDF)</button></section>
 </main>
 <footer>Trame de travail CCP1 EDIAD. Repères complémentaires : <a href="https://www.anses.fr/fr/article/comment-garantir-lhygiene-aliments-son-refrigerateur">Anses, hygiène du réfrigérateur</a> · <a href="https://www.inrs.fr/publications/bdd/fichetox/fiche.html?refINRS=FICHETOX_157&amp;section=recommandations">INRS, précautions pour la Javel</a>.</footer>
-<noscript>Activez JavaScript dans votre navigateur pour afficher les fiches et le corrigé.</noscript>
+<noscript>Activez JavaScript dans votre navigateur pour remplir les fiches et générer les PDF.</noscript>
 <script>
 'use strict';
 const rubriques = [
@@ -114,11 +122,22 @@ const fiches = [
    'Aérer si la personne est d’accord. Si le changement de linge est prévu, retirer le linge sale sans le secouer. Nettoyer les surfaces du haut vers le bas et des moins sales aux plus sales, nettoyer la trace sur le chevet et traiter les points de contact selon le besoin. Faire le sol en dernier, du fond vers la sortie. Remettre les objets convenus en place.',
    'Vérifier que le chevet est propre, que le sol est sec et que les objets utiles, notamment la sonnette si présente, sont accessibles.',
    'Indiquer les tâches réalisées et signaler factuellement un refus d’aération, un obstacle ou une difficulté observée.']
+ },
+ {
+  id:'micro-ondes', titre:'Micro-ondes',
+  contexte:'La personne vous demande de nettoyer son micro-ondes. Le plateau et les parois présentent des projections alimentaires.',
+  reponses:[hygiene,
+   'Lavettes douces propres, bassine et chiffon sec. Prévoir de l’eau claire pour le rinçage selon les consignes.',
+   'Détergent doux compatible avec les surfaces de l’appareil, ou eau savonneuse si la notice le permet. Éviter les produits abrasifs et respecter le rinçage indiqué.',
+   'Attendre que l’appareil soit froid et suivre la notice pour l’arrêt ou le débranchement. Ne pulvériser aucun liquide dans l’appareil et éviter les entrées d’eau dans les aérations et commandes.',
+   'Confirmer l’entretien prévu et demander où poser les éléments retirés. Signaler toute anomalie de la porte avant d’utiliser l’appareil.',
+   'Retirer le plateau et son support si la notice le permet. Les laver, les rincer et les sécher. Assouplir les traces avec une lavette humide puis nettoyer du plafond vers la base. Essuyer la porte, son pourtour, l’extérieur et les commandes avec une lavette à peine humide. Rincer selon les consignes, sécher et remettre les pièces en place.',
+   'Vérifier l’absence de résidus, le séchage de la cavité, le bon positionnement du plateau et la fermeture de la porte.',
+   'Indiquer ce qui a été fait et signaler une anomalie observée, par exemple une porte endommagée, sans remettre en service un appareil visiblement défectueux.']
  }
 ];
 const navigation = document.querySelector('#navigation');
 const zoneFiches = document.querySelector('#fiches');
-const attendus = document.querySelector('#attendus');
 for (const fiche of fiches) {
  const lien = document.createElement('a');
  lien.href = '#' + fiche.id;
@@ -128,9 +147,6 @@ for (const fiche of fiches) {
  section.id = fiche.id;
  section.innerHTML = '<h2>' + fiche.titre + '</h2><p class="context">' + fiche.contexte + '</p><div class="fields"></div>';
  const champs = section.querySelector('.fields');
- const article = document.createElement('article');
- article.innerHTML = '<h3>' + fiche.titre + '</h3><dl></dl>';
- const liste = article.querySelector('dl');
  for (const [index,[nom,aide]] of rubriques.entries()) {
   const id = 'ccp1-' + fiche.id + '-' + index;
   const ligne = document.createElement('div');
@@ -140,22 +156,154 @@ for (const fiche of fiches) {
   try { texte.value = sessionStorage.getItem(id) || ''; } catch {}
   texte.addEventListener('input', () => { try { sessionStorage.setItem(id,texte.value); } catch {} });
   champs.append(ligne);
-  const terme = document.createElement('dt');
-  terme.textContent = nom;
-  const definition = document.createElement('dd');
-  definition.textContent = fiche.reponses[index];
-  liste.append(terme,definition);
  }
  zoneFiches.append(section);
- attendus.append(article);
 }
-const bouton = document.querySelector('#afficher');
 const correction = document.querySelector('#correction');
-bouton.addEventListener('click', () => {
+const identite = document.querySelector('#identite');
+const statut = document.querySelector('#statut');
+const courriel = document.querySelector('#courriel');
+const vueFormatrice = location.hash === '#formatrice-ccp1-6m49r3p8';
+const pdfType = 'application/pdf';
+const nomVersion = 'Mes-protocoles-CCP1.pdf';
+try {
+ identite.value = sessionStorage.getItem('ccp1-identite') || '';
+ identite.addEventListener('input', () => { try { sessionStorage.setItem('ccp1-identite',identite.value); } catch {} });
+} catch {}
+
+// Standard PDF fonts use WinAnsi. Octal escapes keep all file offsets in ASCII bytes.
+function chainePdf(texte) {
+ const ponctuation = {'€':128,'œ':156,'Œ':140,'’':146,'‘':145,'“':147,'”':148,'–':150,'—':151,'…':133,'Ÿ':159};
+ return Array.from(texte.normalize('NFC'), caractere => {
+  const code = caractere.codePointAt(0);
+  if (code >= 32 && code < 127) return ('()' + String.fromCharCode(92)).includes(caractere) ? String.fromCharCode(92) + caractere : caractere;
+  const octet = ponctuation[caractere] || (code >= 160 && code <= 255 ? code : 63);
+  return String.fromCharCode(92) + octet.toString(8).padStart(3,'0');
+ }).join('');
+}
+function lignesPdf(texte) {
+ return texte.split(/\r?\n/).flatMap(paragraphe => {
+  const lignes = [];
+  let ligne = '';
+  for (const mot of paragraphe.trim().split(/\s+/)) {
+   const morceaux = mot.match(/.{1,78}/gu) || [''];
+   for (const morceau of morceaux) {
+    if (ligne && ligne.length + morceau.length + 1 > 78) { lignes.push(ligne); ligne = ''; }
+    ligne += (ligne ? ' ' : '') + morceau;
+   }
+  }
+  return [...lignes,ligne];
+ });
+}
+function produirePdf(estCorrige) {
+ const titre = estCorrige ? 'ADVF CCP1 - Corrigé' : 'ADVF CCP1 - Mes protocoles';
+ const pages = [];
+ let commandes;
+ let y;
+ const put = (t,x,ligneY,taille,gras=false) => commandes.push('BT /' + (gras ? 'F2' : 'F1') + ' ' + taille + ' Tf 1 0 0 1 ' + x + ' ' + ligneY + ' Tm (' + chainePdf(t) + ') Tj ET');
+ function page(fiche, suite=false) {
+  commandes = [];
+  pages.push(commandes);
+  commandes.push('0.08 0.25 0.26 rg 42 752 511 56 re f','1 1 1 rg');
+  put(titre,55,784,16,true);
+  put(fiche.titre + (suite ? ' (suite)' : ''),55,765,11);
+  commandes.push('0.09 0.16 0.20 rg');
+  put('Page ' + pages.length,505,35,9);
+  y = 728;
+ }
+ function ligne(t,fiche,gras=false) {
+  if (y < 62) page(fiche,true);
+  put(t,49,y,11,gras);
+  y -= 15;
+ }
+ for (const fiche of fiches) {
+  page(fiche);
+  if (!estCorrige && identite.value.trim()) {
+   for (const t of lignesPdf('Nom : ' + identite.value.trim())) ligne(t,fiche);
+  }
+  for (const t of lignesPdf(fiche.contexte)) ligne(t,fiche);
+  y -= 11;
+  for (const [index,[nom]] of rubriques.entries()) {
+   if (y < 77) page(fiche,true);
+   ligne(nom,fiche,true);
+   const saisie = estCorrige ? fiche.reponses[index] : document.getElementById('ccp1-' + fiche.id + '-' + index).value.trim();
+   for (const t of lignesPdf(saisie || 'Non renseigné')) ligne(t,fiche);
+   y -= 9;
+  }
+ }
+ const objets = [null,'<< /Type /Catalog /Pages 2 0 R >>','',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+ const enfants = [];
+ for (const commandesPage of pages) {
+  const numero = objets.length;
+  const flux = commandesPage.join('\n') + '\n';
+  enfants.push(numero + ' 0 R');
+  objets.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (numero + 1) + ' 0 R >>');
+  objets.push('<< /Length ' + flux.length + ' >>\nstream\n' + flux + 'endstream');
+ }
+ objets[2] = '<< /Type /Pages /Count ' + pages.length + ' /Kids [' + enfants.join(' ') + '] >>';
+ let pdf = '%PDF-1.4\n';
+ const offsets = [0];
+ for (let n = 1; n < objets.length; n++) {
+  offsets.push(pdf.length);
+  pdf += n + ' 0 obj\n' + objets[n] + '\nendobj\n';
+ }
+ const xref = pdf.length;
+ pdf += 'xref\n0 ' + objets.length + '\n0000000000 65535 f \n';
+ for (const offset of offsets.slice(1)) pdf += String(offset).padStart(10,'0') + ' 00000 n \n';
+ pdf += 'trailer\n<< /Size ' + objets.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+ return new Blob([pdf],{type:pdfType});
+}
+function telecharger(pdf, nom) {
+ const url = URL.createObjectURL(pdf);
+ const lien = document.createElement('a');
+ lien.href = url;
+ lien.download = nom;
+ document.body.append(lien);
+ lien.click();
+ lien.remove();
+ setTimeout(() => URL.revokeObjectURL(url),60000);
+}
+function ouvrirCorrige() {
  correction.hidden = false;
- bouton.setAttribute('aria-expanded','true');
  correction.querySelector('h2').focus();
+}
+function message(texte) {
+ statut.textContent = texte;
+ statut.hidden = false;
+}
+function enregistrerVersion() {
+ telecharger(produirePdf(false),nomVersion);
+ ouvrirCorrige();
+}
+document.querySelector('#telecharger').addEventListener('click',() => {
+ enregistrerVersion();
+ message('Votre PDF est prêt à être envoyé à votre formatrice ou déposé sur votre espace de formation.');
 });
+document.querySelector('#partager').addEventListener('click', async () => {
+ const version = produirePdf(false);
+ const fichier = new File([version],nomVersion,{type:pdfType});
+ try {
+  if (navigator.canShare && navigator.canShare({files:[fichier]})) {
+   await navigator.share({files:[fichier],title:'Mes protocoles CCP1'});
+   ouvrirCorrige();
+   return;
+  }
+ } catch (erreur) {
+  if (erreur.name === 'AbortError') return;
+ }
+ telecharger(version,nomVersion);
+ courriel.hidden = false;
+ message('Votre PDF a été préparé. Ouvrez votre messagerie, choisissez votre destinataire et joignez le fichier téléchargé.');
+ ouvrirCorrige();
+});
+document.querySelector('#pdf-corrige').addEventListener('click',() => telecharger(produirePdf(true),'Corrige-Protocoles-CCP1.pdf'));
+if (vueFormatrice) {
+ for (const id of ['consigne','navigation','fiches','depot']) document.getElementById(id).hidden = true;
+ document.querySelector('h1').textContent = 'Protocoles CCP1 · Espace formatrice';
+ ouvrirCorrige();
+}
 </script>
 </body>
 </html>
