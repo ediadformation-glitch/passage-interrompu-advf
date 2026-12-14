@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocoles d’entretien du logement · ADVF CCP1</title>
+<style>
+:root { color-scheme:light; font: 1rem/1.55 system-ui,sans-serif; color:#152c32; background:#edf4f2; }
+* { box-sizing:border-box; }
+body { margin:0; }
+[hidden] { display:none !important; }
+header { background:#17363d; color:#fff; }
+header > div, main, footer { width:min(940px,calc(100% - 32px)); margin:auto; }
+header > div { padding:28px 0 24px; }
+h1 { margin:.25rem 0 .45rem; line-height:1.15; font-size:clamp(1.7rem,5vw,2.7rem); }
+header p { margin:0; max-width:67ch; }
+.brand { color:#b8ead8; font-weight:700; font-size:.87rem; }
+nav { display:flex; flex-wrap:wrap; gap:.5rem; padding:1rem 0; }
+nav a, button, .back { display:inline-flex; align-items:center; min-height:44px; padding:.45rem .85rem; border-radius:.55rem; font:inherit; font-weight:650; }
+nav a,.back { border:1px solid #9aaca8; background:#fff; color:#174b43; }
+nav a:hover,.back:hover { background:#e2f2eb; }
+button { border:1px solid #155746; background:#155746; color:#fff; cursor:pointer; }
+button:hover { background:#104438; }
+:focus-visible { outline:3px solid #a95009; outline-offset:3px; }
+section { margin:0 0 1rem; padding:clamp(.85rem,3vw,1.55rem); background:#fff; border:1px solid #c5d6d1; border-radius:.85rem; scroll-margin-top:1rem; }
+h2 { margin:0 0 .4rem; line-height:1.2; }
+.context { margin:0 0 1rem; color:#3e5659; }
+.fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem 1rem; }
+.wide { grid-column:1/-1; }
+label { font-weight:700; display:block; }
+textarea { display:block; resize:vertical; width:100%; min-height:4rem; padding:.5rem .65rem; margin:.25rem 0 0; border:1px solid #849d96; border-radius:.45rem; color:inherit; background:#fbfdfc; font:inherit; }
+textarea[rows="4"] { min-height:7rem; }
+.bottom { padding:.3rem 0 1.15rem; display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.bottom p { margin:0; color:#40585b; }
+#correction { padding:1.25rem 0 .5rem; border-top:2px solid #8aada0; }
+#correction article { margin:.85rem 0; padding:clamp(.85rem,3vw,1.55rem); background:#fff; border:1px solid #b5d4c8; border-radius:.85rem; }
+#correction h3 { margin:.05rem 0 .6rem; }
+dl { margin:0; }
+dt { font-weight:700; margin-top:.5rem; color:#155746; }
+dd { margin:0; }
+footer { margin:0 auto 1.5rem; font-size:.86rem; color:#40585b; }
+footer a { color:#174b43; }
+@media (max-width:600px) { .fields { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header><div><div class="brand">ADVF · CCP1</div><h1>Protocoles d’entretien du logement</h1><p>Complétez les quatre fiches dans l’ordre qui vous convient. Décrivez vos gestes avec vos mots, puis cliquez sur <strong>Afficher le corrigé</strong> en bas de la page pour comparer.</p></div></header>
+<main id="debut">
+<nav id="navigation" aria-label="Accès aux quatre protocoles"></nav>
+<div id="fiches"></div>
+<div class="bottom"><button type="button" id="afficher" aria-controls="correction" aria-expanded="false">Afficher le corrigé</button><p>Vous pouvez laisser des champs vides. Vos réponses restent dans cet onglet.</p></div>
+<div id="correction" hidden><h2 tabindex="-1">Corrigé des quatre protocoles</h2><p>Voici des exemples de réponses. Adaptez toujours les gestes aux consignes de la personne, à la surface et à la notice du produit ou de l’appareil.</p><div id="attendus"></div><a class="back" href="#debut">Revenir à mes réponses</a></div>
+</main>
+<footer>Trame de travail CCP1 EDIAD. Repères complémentaires : <a href="https://www.anses.fr/fr/article/comment-garantir-lhygiene-aliments-son-refrigerateur">Anses, hygiène du réfrigérateur</a> · <a href="https://www.inrs.fr/publications/bdd/fichetox/fiche.html?refINRS=FICHETOX_157&amp;section=recommandations">INRS, précautions pour la Javel</a>.</footer>
+<noscript>Activez JavaScript dans votre navigateur pour afficher les fiches et le corrigé.</noscript>
+<script>
+'use strict';
+const rubriques = [
+ ['Hygiène de l’intervenant','Que faites-vous pour votre hygiène et votre tenue ?'],
+ ['Matériel','De quel matériel avez-vous besoin ?'],
+ ['Produits','Quels produits utilisez-vous et sur quelles surfaces ?'],
+ ['Sécurité','Quels risques prévenez-vous et comment ?'],
+ ['Relation avec la personne','Que demandez-vous ou expliquez-vous avant d’intervenir ?'],
+ ['Technique','Décrivez les étapes dans l’ordre, du début à la fin.'],
+ ['Contrôle qualité','Que vérifiez-vous à la fin ?'],
+ ['Transmission','Que transmettez-vous après l’intervention ?']
+];
+const hygiene = 'Tenue adaptée, chaussures fermées, cheveux attachés si nécessaire, hygiène des mains avant et après. Porter les gants adaptés au risque et à l’étiquette, puis se laver les mains après les avoir retirés.';
+const fiches = [
+ {
+  id:'refrigerateur', titre:'Réfrigérateur',
+  contexte:'La personne vous demande de nettoyer l’intérieur du réfrigérateur. Il reste des aliments et une clayette est collante.',
+  reponses:[hygiene,
+   'Lavettes propres, bassine, brosse souple si nécessaire, chiffon pour sécher et glacière ou sac isotherme avec pains de glace.',
+   'Détergent doux adapté aux surfaces en contact avec les aliments. Respecter l’étiquette et les consignes du fabricant, notamment pour le rinçage.',
+   'Maintenir les denrées périssables au froid. Suivre la notice pour l’arrêt ou le débranchement si nécessaire. Éviter les projections sur les éléments électriques.',
+   'Confirmer l’étendue du nettoyage, le rangement souhaité et la conduite à tenir si un aliment paraît altéré. Demander l’accord avant de jeter quoi que ce soit.',
+   'Mettre les aliments au frais. Retirer les clayettes et bacs amovibles, les laver, les rincer et les sécher. Nettoyer l’intérieur du haut vers le bas, les joints et la poignée. Rincer selon les consignes, sécher et remonter. Remettre en fonctionnement selon la notice si l’appareil a été arrêté, puis replacer les denrées dans le réfrigérateur suffisamment froid.',
+   'Vérifier l’absence de traces ou de résidus, le séchage, la bonne fermeture et le retour à la température prévue. Repère Anses : 0 à 4 °C au point le plus froid.',
+   'Indiquer ce qui a été fait et signaler les anomalies observées, par exemple un joint abîmé ou un aliment à vérifier.']
+ },
+ {
+  id:'salle-de-bain', titre:'Salle de bain',
+  contexte:'La salle de bain comprend un miroir, un lavabo, une douche et des WC. Des traces de calcaire sont visibles.',
+  reponses:[hygiene,
+   'Lavettes distinctes pour le lavabo/douche et les WC, brosse WC, seau et matériel de lavage du sol.',
+   'Détergent compatible pour les surfaces et le sol. Détartrant adapté au support si nécessaire. Si une désinfection est prévue, nettoyer d’abord et suivre la notice du désinfectant.',
+   'Aérer si possible, protéger du risque de glissade, garder les produits hors de portée et ne jamais les mélanger, notamment Javel et détartrant.',
+   'Confirmer les priorités, demander quels objets peuvent être déplacés et prévenir si la salle de bain doit rester momentanément inaccessible.',
+   'Dégager les surfaces avec l’accord de la personne. Nettoyer le miroir, puis le lavabo et la douche. Traiter les WC avec leur matériel dédié, en allant des surfaces les moins souillées vers la cuvette. Changer de lavette entre zones. Nettoyer le sol en dernier, du fond vers la sortie.',
+   'Vérifier robinetterie, vasque, douche et WC, les résidus de produit, le sol et le rangement des objets.',
+   'Rendre compte de l’entretien réalisé. Signaler une fuite, un tapis glissant ou un produit manquant.']
+ },
+ {
+  id:'salon', titre:'Salon',
+  contexte:'Il y a de la poussière sur les meubles, de la boue séchée sur le lino et une trace grasse près de la gamelle.',
+  reponses:[hygiene,
+   'Microfibres, balai ou aspirateur adapté, seau et frange. Prévoir une lavette dédiée pour la zone de la gamelle.',
+   'Détergent compatible avec le lino et produit adapté aux meubles si utile. Respecter la dilution. Ajuster l’action mécanique ou le temps d’action aux consignes et au support.',
+   'Dégager les passages, sécuriser les câbles, limiter l’humidité sur le lino et prévenir du risque de glissade jusqu’au séchage.',
+   'Demander quels objets peuvent être déplacés, où mettre la gamelle et ce que la personne souhaite retrouver à sa place.',
+   'Dépoussiérer les surfaces du haut vers le bas avec une méthode adaptée. Retirer les salissures non adhérentes du sol. Traiter localement boue et graisse avec un outil compatible. Laver le sol avec une frange peu humide du fond vers la sortie, en gardant la zone la plus sale pour la fin lorsque le trajet le permet.',
+   'Contrôler les meubles, les angles, les traces au sol, le séchage, la libre circulation et la remise en place des objets.',
+   'Préciser les surfaces traitées. Signaler une tache persistante, un revêtement abîmé ou l’absence de détergent adapté.']
+ },
+ {
+  id:'chambre', titre:'Chambre',
+  contexte:'La chambre est occupée. La personne craint le froid et un sirop a laissé une trace collante sur le chevet.',
+  reponses:[hygiene,
+   'Lavettes propres, matériel pour le sol, gants adaptés si nécessaire et sac pour le linge sale si le changement est prévu.',
+   'Détergent compatible avec le chevet et le sol. Si une désinfection est justifiée, nettoyer d’abord et respecter le temps de contact indiqué.',
+   'Adapter l’aération au confort et à l’accord de la personne. Garder les accès libres et changer de lavette après une zone souillée avant de passer à une surface propre.',
+   'Expliquer l’intervention, demander l’accord pour aérer ou déplacer les objets, préserver l’intimité et laisser les objets utiles à portée de main.',
+   'Aérer si la personne est d’accord. Si le changement de linge est prévu, retirer le linge sale sans le secouer. Nettoyer les surfaces du haut vers le bas et des moins sales aux plus sales, nettoyer la trace sur le chevet et traiter les points de contact selon le besoin. Faire le sol en dernier, du fond vers la sortie. Remettre les objets convenus en place.',
+   'Vérifier que le chevet est propre, que le sol est sec et que les objets utiles, notamment la sonnette si présente, sont accessibles.',
+   'Indiquer les tâches réalisées et signaler factuellement un refus d’aération, un obstacle ou une difficulté observée.']
+ }
+];
+const navigation = document.querySelector('#navigation');
+const zoneFiches = document.querySelector('#fiches');
+const attendus = document.querySelector('#attendus');
+for (const fiche of fiches) {
+ const lien = document.createElement('a');
+ lien.href = '#' + fiche.id;
+ lien.textContent = fiche.titre;
+ navigation.append(lien);
+ const section = document.createElement('section');
+ section.id = fiche.id;
+ section.innerHTML = '<h2>' + fiche.titre + '</h2><p class="context">' + fiche.contexte + '</p><div class="fields"></div>';
+ const champs = section.querySelector('.fields');
+ const article = document.createElement('article');
+ article.innerHTML = '<h3>' + fiche.titre + '</h3><dl></dl>';
+ const liste = article.querySelector('dl');
+ for (const [index,[nom,aide]] of rubriques.entries()) {
+  const id = 'ccp1-' + fiche.id + '-' + index;
+  const ligne = document.createElement('div');
+  if (index === 5 || index === 4) ligne.className = 'wide';
+  ligne.innerHTML = '<label for="' + id + '">' + nom + '</label><textarea id="' + id + '" rows="' + (index === 5 ? 4 : 2) + '" placeholder="' + aide + '"></textarea>';
+  const texte = ligne.querySelector('textarea');
+  try { texte.value = sessionStorage.getItem(id) || ''; } catch {}
+  texte.addEventListener('input', () => { try { sessionStorage.setItem(id,texte.value); } catch {} });
+  champs.append(ligne);
+  const terme = document.createElement('dt');
+  terme.textContent = nom;
+  const definition = document.createElement('dd');
+  definition.textContent = fiche.reponses[index];
+  liste.append(terme,definition);
+ }
+ zoneFiches.append(section);
+ attendus.append(article);
+}
+const bouton = document.querySelector('#afficher');
+const correction = document.querySelector('#correction');
+bouton.addEventListener('click', () => {
+ correction.hidden = false;
+ bouton.setAttribute('aria-expanded','true');
+ correction.querySelector('h2').focus();
+});
+</script>
+</body>
+</html>
